@@ -1,0 +1,52 @@
+﻿apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: xv-api
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: xv-api
+  template:
+    metadata:
+      labels:
+        app: xv-api
+    spec:
+      containers:
+      - name: api
+        image: xv-webstack-xv-api:latest
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: DB_HOST
+          value: xv-db
+        - name: DB_NAME
+          value: webstack
+        - name: DB_USER
+          valueFrom:
+            secretKeyRef:
+              name: db-secret
+              key: MYSQL_USER
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: db-secret
+              key: MYSQL_PASSWORD
+        ports:
+        - containerPort: 8000
+
+        # --- Health checks start ---
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          failureThreshold: 3
+
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 2
+          periodSeconds: 5
+        # --- Health checks end ---

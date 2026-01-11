@@ -1,0 +1,27 @@
+﻿apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: xv-db
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: xv-db
+  template:
+    metadata:
+      labels:
+        app: xv-db
+    spec:
+      containers:
+      - name: mariadb
+        image: mariadb:11
+        envFrom:
+        - secretRef:
+            name: db-secret
+        volumeMounts:
+        - name: init
+          mountPath: /docker-entrypoint-initdb.d
+      volumes:
+      - name: init
+        configMap:
+          name: db-init
